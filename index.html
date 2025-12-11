@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Çevresel İzleme Paneli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #050915;
+      --panel: #0f172a;
+      --panel-soft: #111a33;
+      --accent: #3fa9f5;
+      --accent-2: #66bb6a;
+      --text: #e8edf7;
+      --muted: #9fb0d3;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(63, 169, 245, 0.08), transparent 24%),
+                  radial-gradient(circle at 80% 10%, rgba(88, 255, 188, 0.08), transparent 20%),
+                  radial-gradient(circle at 50% 80%, rgba(255, 193, 7, 0.08), transparent 28%),
+                  var(--bg);
+      color: var(--text);
+      padding: 20px 18px 28px;
+    }
+    header.page {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.01em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .badge {
+      background: rgba(63, 169, 245, 0.15);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(63, 169, 245, 0.35);
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .grid.charts {
+      grid-template-columns: 1fr;
+    }
+    .card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.95), rgba(17, 27, 54, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .card header {
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 0 6px rgba(255,255,255,0.02);
+    }
+    .value {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 6px 0 2px;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0;
+    }
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      font-size: 12px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill strong { color: var(--text); }
+    canvas {
+      width: 100%;
+      max-height: 200px;
+    }
+    .legend-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .empty-state {
+      padding: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .mini-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .footer {
+      margin-top: 16px;
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="page">
+      <div>
+        <h1>Çevresel İzleme Paneli</h1>
+        <p class="sub">Sıcaklık, nem, hava kalitesi, CO₂ izleme ve otomasyon</p>
+      </div>
+      <div class="badge">Canlı demo veri akışı</div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <header>
+          <h2>Durum Özeti</h2>
+          <div class="pill"><span class="mini-dot" style="background:#66bb6a"></span><strong>Otomasyon</strong> aktif</div>
+        </header>
+        <div class="two-col">
+          <div>
+            <div class="muted">Sıcaklık</div>
+            <div class="value" id="tempNow">-- °C</div>
+          </div>
+          <div>
+            <div class="muted">Nem</div>
+            <div class="value" id="humNow">-- %</div>
+          </div>
+          <div>
+            <div class="muted">Hava Kalitesi (PM2.5)</div>
+            <div class="value" id="airNow">-- µg/m³</div>
+          </div>
+          <div>
+            <div class="muted">CO₂</div>
+            <div class="value" id="co2Now">-- ppm</div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="pill"><span class="mini-dot" id="fanDot" style="background:#66bb6a"></span><strong>Fan</strong> otomatik</div>
+          <div class="pill"><span class="mini-dot" id="buzzerDot" style="background:#66bb6a"></span><strong>Buzzer</strong> sessiz</div>
+          <div class="pill"><span class="mini-dot" id="telegramDot" style="background:#66bb6a"></span><strong>Telegram</strong> uyarı hazır</div>
+          <div class="pill"><span class="mini-dot" id="airStateDot" style="background:#66bb6a"></span><strong>Hava</strong> normal</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid charts" style="margin-top:14px;">
+      <article class="card">
+        <header>
+          <h2>Sıcaklık (ThingSpeak)</h2>
+          <div class="status-dot" id="tempDot"></div>
+        </header>
+        <canvas id="tempChart"></canvas>
+        <div class="legend-row" id="tempLegend">
+          <span class="mini-dot" style="background:#ff7043"></span>
+          <span id="tempStatusText">ThingSpeak son 60 okuma</span>
+        </div>
+      </article>
+      <article class="card">
+        <header>
+          <h2>Nem (ThingSpeak)</h2>
+          <div class="status-dot" id="humDot"></div>
+        </header>
+        <canvas id="humidityChart"></canvas>
+        <div class="legend-row">
+          <span class="mini-dot" style="background:#42a5f5"></span>
+          <span id="humStatusText">ThingSpeak son 60 okuma</span>
+        </div>
+      </article>
+      <article class="card">
+        <header>
+          <h2>Hava Kalitesi (PM2.5)</h2>
+          <div class="status-dot" id="airDot"></div>
+        </header>
+        <canvas id="airChart"></canvas>
+        <div class="legend-row">
+          <span class="mini-dot" style="background:#66bb6a"></span>
+          <span id="airStatusText">ThingSpeak son 60 okuma</span>
+        </div>
+      </article>
+      <article class="card">
+        <header>
+          <h2>Fan Hızı (RPM)</h2>
+          <div class="status-dot" id="fanChartDot"></div>
+        </header>
+        <canvas id="fanChart"></canvas>
+        <div class="legend-row">
+          <span class="mini-dot" style="background:#26c6da"></span>
+          <span id="fanStatusText">ThingSpeak son 60 okuma</span>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <div class="footer">Demo verileri her 5 saniyede yenilenir. Gerçek sensörler için veri kaynaklarını burada entegre edin.</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script>
+    const labels = Array.from({ length: 12 }, (_, i) => `${i + 1}. okuma`);
+    const setChartData = (chart, newLabels, newData) => {
+      chart.data.labels = newLabels;
+      chart.data.datasets[0].data = newData;
+      chart.update();
+    };
+    const last = (arr) => arr[arr.length - 1];
+
+    const makeChart = (id, label, color, data) => {
+      const ctx = document.getElementById(id);
+      return new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label,
+            data,
+            borderColor: color,
+            backgroundColor: color + "33",
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            tension: 0.35,
+            fill: true,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { mode: "index", intersect: false }
+          },
+          scales: {
+            x: { grid: { color: "rgba(255,255,255,0.05)" } },
+            y: { grid: { color: "rgba(255,255,255,0.05)" } }
+          }
+        }
+      });
+    };
+
+    const randomSeries = (min, max, count = 12, round = 1) =>
+      Array.from({ length: count }, () => Number((Math.random() * (max - min) + min).toFixed(round)));
+
+    let co2Value = Math.round(Math.random() * 500 + 550);
+
+    const charts = {
+      temp: makeChart("tempChart", "Sıcaklık", "#ff7043", Array.from({ length: 12 }).fill(null)),
+      humidity: makeChart("humidityChart", "Nem", "#42a5f5", Array.from({ length: 12 }).fill(null)),
+      air: makeChart("airChart", "Hava Kalitesi", "#66bb6a", Array.from({ length: 12 }).fill(null)),
+      fan: makeChart("fanChart", "Fan Hızı", "#26c6da", Array.from({ length: 12 }).fill(null)),
+    };
+
+    const setStatus = (dotId, ok) => {
+      document.getElementById(dotId).style.background = ok ? "#66bb6a" : "#ff5252";
+    };
+
+    const renderNow = () => {
+      const tempVal = last(charts.temp.data.datasets[0].data);
+      const humVal = last(charts.humidity.data.datasets[0].data);
+      document.getElementById("tempNow").textContent = tempVal != null ? `${tempVal} °C` : "ThingSpeak canlı";
+      document.getElementById("humNow").textContent = humVal != null ? `${humVal} %` : "ThingSpeak canlı";
+      document.getElementById("airNow").textContent = `${last(charts.air.data.datasets[0].data)} µg/m³`;
+      document.getElementById("co2Now").textContent = `${co2Value} ppm`;
+      // fan değeri özet kartta yok; grafikten izlenebilir
+    };
+
+    const thresholds = {
+      temp: { hi: 30 },
+      hum: { hi: 75 },
+      air: { hi: 35 },
+      co2: { hi: 900 }
+    };
+
+    const updateStatusDots = () => {
+      const t = last(charts.temp.data.datasets[0].data);
+      const h = last(charts.humidity.data.datasets[0].data);
+      const a = last(charts.air.data.datasets[0].data);
+      const f = last(charts.fan.data.datasets[0].data);
+      const co2Ok = co2Value <= thresholds.co2.hi;
+
+      setStatus("tempDot", t != null ? t <= thresholds.temp.hi : true);
+      setStatus("humDot", h != null ? h <= thresholds.hum.hi : true);
+      const airOk = a != null ? a <= thresholds.air.hi : true;
+      setStatus("airDot", airOk);
+      setStatus("fanChartDot", f != null ? true : true);
+
+      // Otomasyon durumları (simüle)
+      const alarm = !airOk || !co2Ok || (t != null && t > thresholds.temp.hi);
+      setStatus("buzzerDot", !alarm);   // kırmızı olduğunda buzzer açık
+      setStatus("airStateDot", !alarm);
+      setStatus("telegramDot", !alarm ? false : true); // alarm varsa bildirim gider
+      setStatus("fanDot", !alarm ? true : false); // alarm varsa fan devreye girsin (kırmızı fan yok)
+    };
+
+    const pushNewValue = (chart, value) => {
+      const data = chart.data.datasets[0].data;
+      data.push(value);
+      if (data.length > labels.length) data.shift();
+      chart.update();
+    };
+
+    const tick = () => {
+      co2Value = Math.round(Math.random() * 500 + 550);
+      renderNow();
+      updateStatusDots();
+    };
+
+    const THINGSPEAK_CHANNEL = "3200398";
+    const THINGSPEAK_FIELD_TEMP = 1;
+    const THINGSPEAK_FIELD_HUM = 2;
+    const THINGSPEAK_FIELD_AIR = 3;
+    const THINGSPEAK_FIELD_FAN = 4;
+    const THINGSPEAK_READ_KEY = ""; // kanal gizliyse buraya READ API KEY girin
+
+    const statusEls = {
+      temp: document.getElementById("tempStatusText"),
+      hum: document.getElementById("humStatusText"),
+      air: document.getElementById("airStatusText"),
+      fan: document.getElementById("fanStatusText"),
+    };
+    const setStatusText = (key, msg, ok = true) => {
+      const el = statusEls[key];
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = ok ? "var(--muted)" : "#ffb74d";
+    };
+
+    const loadThingSpeakField = async (field, chartKey) => {
+      const url = `https://api.thingspeak.com/channels/${THINGSPEAK_CHANNEL}/fields/${field}.json?results=60${THINGSPEAK_READ_KEY ? `&api_key=${THINGSPEAK_READ_KEY}` : ""}`;
+      try {
+        setStatusText(chartKey, "ThingSpeak yükleniyor...");
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const feeds = (json.feeds || []).filter(f => f[`field${field}`] != null);
+        if (!feeds.length) throw new Error("Veri bulunamadı");
+        const data = feeds.map(f => Number(f[`field${field}`])).filter(v => !Number.isNaN(v));
+        const lbls = feeds.map(f => {
+          const d = new Date(f.created_at);
+          return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        });
+        const chart = charts[chartKey];
+        setChartData(chart, lbls, data);
+        setStatusText(chartKey, "ThingSpeak son 60 okuma");
+        renderNow();
+        updateStatusDots();
+      } catch (err) {
+        console.error(err);
+        setStatusText(chartKey, "ThingSpeak yüklenemedi (api key / kanal erişimi?)", false);
+      }
+    };
+
+    renderNow();
+    updateStatusDots();
+    setInterval(tick, 5000);
+    const refreshThingspeak = () => {
+      loadThingSpeakField(THINGSPEAK_FIELD_TEMP, "temp");
+      loadThingSpeakField(THINGSPEAK_FIELD_HUM, "humidity");
+      loadThingSpeakField(THINGSPEAK_FIELD_AIR, "air");
+      loadThingSpeakField(THINGSPEAK_FIELD_FAN, "fan");
+    };
+    refreshThingspeak();
+    setInterval(refreshThingspeak, 15000);
+  </script>
+</body>
+</html>
+
